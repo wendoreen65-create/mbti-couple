@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>荣格八维情侣深度分析</title>
+    <!-- 核心库引入 -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', -apple-system, sans-serif; margin: 0; padding: 0; background-color: #0d1a0d; }
+        /* 极致通透的玻璃效果 */
+        .glass { 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(25px); 
+            -webkit-backdrop-filter: blur(25px); 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+        }
+        .glass-btn { 
+            background: rgba(255, 255, 255, 0.12); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+        }
+        .shadow-3d { 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3); 
+        }
+        .mbti-btn-active { 
+            background: rgba(255, 255, 255, 0.9) !important; 
+            color: #000 !important; 
+            transform: scale(1.05); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+        .text-silver {
+            color: #e2e8f0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef } = React;
+
+        // 图标组件 (手动实现避免库冲突，使用 <g> 包裹相邻的 JSX 元素)
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            const icons = {
+                Sparkles: <g><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M21 17v4"/><path d="M19 19h4"/></g>,
+                Brain: <g><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54Z"/></g>,
+                Target: <g><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g>,
+                Zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>,
+                Heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
+                Bot: <g><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>,
+                Info: <g><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></g>,
+                Loader: <g><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></g>
+            };
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    {icons[name]}
+                </svg>
+            );
+        };
+
+        const MBTI_DATA = {
+            INTJ: { name: '建筑师', enName: 'architect', functions: ['Ni', 'Te', 'Fi', 'Se'], pAxis: 'Ni-Se', jAxis: 'Te-Fi' },
+            INTP: { name: '逻辑学家', enName: 'logician', functions: ['Ti', 'Ne', 'Si', 'Fe'], pAxis: 'Ne-Si', jAxis: 'Fe-Ti' },
+            ENTJ: { name: '指挥官', enName: 'commander', functions: ['Te', 'Ni', 'Se', 'Fi'], pAxis: 'Ni-Se', jAxis: 'Te-Fi' },
+            ENTP: { name: '辩论家', enName: 'debater', functions: ['Ne', 'Ti', 'Fe', 'Si'], pAxis: 'Ne-Si', jAxis: 'Fe-Ti' },
+            INFJ: { name: '提倡者', enName: 'advocate', functions: ['Ni', 'Fe', 'Ti', 'Se'], pAxis: 'Ni-Se', jAxis: 'Fe-Ti' },
+            INFP: { name: '调停者', enName: 'mediator', functions: ['Fi', 'Ne', 'Si', 'Te'], pAxis: 'Ne-Si', jAxis: 'Te-Fi' },
+            ENFJ: { name: '主人公', enName: 'protagonist', functions: ['Fe', 'Ni', 'Se', 'Ti'], pAxis: 'Ni-Se', jAxis: 'Fe-Ti' },
+            ENFP: { name: '竞选者', enName: 'campaigner', functions: ['Ne', 'Fi', 'Te', 'Si'], pAxis: 'Ne-Si', jAxis: 'Te-Fi' },
+            ISTJ: { name: '物流师', enName: 'logistician', functions: ['Si', 'Te', 'Fi', 'Ne'], pAxis: 'Ne-Si', jAxis: 'Te-Fi' },
+            ISFJ: { name: '守卫者', enName: 'defender', functions: ['Si', 'Fe', 'Ti', 'Ne'], pAxis: 'Ne-Si', jAxis: 'Fe-Ti' },
+            ESTJ: { name: '总经理', enName: 'executive', functions: ['Te', 'Si', 'Ne', 'Fi'], pAxis: 'Ne-Si', jAxis: 'Te-Fi' },
+            ESFJ: { name: '执政官', enName: 'consul', functions: ['Fe', 'Si', 'Ne', 'Ti'], pAxis: 'Ne-Si', jAxis: 'Fe-Ti' },
+            ISTP: { name: '鉴赏家', enName: 'virtuoso', functions: ['Ti', 'Se', 'Ni', 'Fe'], pAxis: 'Ni-Se', jAxis: 'Fe-Ti' },
+            ISFP: { name: '探险家', enName: 'adventurer', functions: ['Fi', 'Se', 'Ni', 'Te'], pAxis: 'Ni-Se', jAxis: 'Te-Fi' },
+            ESTP: { name: '企业家', enName: 'entrepreneur', functions: ['Se', 'Ti', 'Fe', 'Ni'], pAxis: 'Ni-Se', jAxis: 'Fe-Ti' },
+            ESFP: { name: '表演者', enName: 'entertainer', functions: ['Se', 'Fi', 'Te', 'Ni'], pAxis: 'Ni-Se', jAxis: 'Te-Fi' },
+        };
+
+        const FUNCTION_COLORS = {
+            Ni: 'bg-[#e9d2e6]/50', Ne: 'bg-[#e9d2e6]/50',
+            Si: 'bg-[#fffaa1]/50', Se: 'bg-[#fffaa1]/50',
+            Ti: 'bg-[#a0d9e8]/50', Te: 'bg-[#a0d9e8]/50',
+            Fi: 'bg-[#d8ef74]/50', Fe: 'bg-[#d8ef74]/50'
+        };
+
+        const MBTI_GROUPS = [
+            { label: '分析家 (NT)', types: ['INTJ', 'INTP', 'ENTJ', 'ENTP'], color: 'bg-purple-900/10 text-purple-100 border-purple-400/20' },
+            { label: '外交家 (NF)', types: ['INFJ', 'INFP', 'ENFJ', 'ENFP'], color: 'bg-green-900/10 text-green-100 border-green-400/20' },
+            { label: '守护者 (SJ)', types: ['ISTJ', 'ISFJ', 'ESTJ', 'ESFJ'], color: 'bg-blue-900/10 text-blue-100 border-blue-400/20' },
+            { label: '探险家 (SP)', types: ['ISTP', 'ISFP', 'ESTP', 'ESFP'], color: 'bg-yellow-900/10 text-yellow-100 border-yellow-400/20' },
+        ];
+
+        const generateStaticAnalysis = (typeA, typeB) => {
+            const dataA = MBTI_DATA[typeA];
+            const dataB = MBTI_DATA[typeB];
+            const sameP = dataA.pAxis === dataB.pAxis;
+            const sameJ = dataA.jAxis === dataB.jAxis;
+            
+            return {
+                daily: {
+                    process: `感知轴是潜意识处理信息的方式。${typeA}使用${dataA.pAxis}，${typeB}使用${dataB.pAxis}。`,
+                    points: sameP ? 
+                        ["认知同频：你们对外部信息的敏感点重合度极高，不需要反复解释意图。", "决策高效：在收集事实或寻找可能性的阶段，双方通常能达成共识。"] :
+                        ["视角互补：一方专注未来可能，一方锁定现实细节。虽有摩擦，但能补足彼此盲区。", "信息错位：初期可能会觉得对方关注的重点“不切实际”或“过于琐碎”。"]
+                },
+                conflict: {
+                    process: `判断轴决定了价值取向和决策逻辑。两者分别为 ${dataA.jAxis} 与 ${dataB.jAxis}。`,
+                    points: sameJ ?
+                        ["底层逻辑一致：在核心原则上互相信任，价值观的分歧通常较小。", "优先级争夺：同轴但位阶不同时，效率和情感的先后顺序会成为导火索。"] :
+                        ["沟通跨服：吵架时一个在讲“事实逻辑”，一个在讲“态度感受”，无法对齐。", "动机误读：极易将对方自然的决策行为视作对个人的冷漠或不负责。"]
+                }
+            };
+        };
+
+        const App = () => {
+            const [pA, setPA] = useState('');
+            const [pB, setPB] = useState('');
+            const [scenario, setScenario] = useState('');
+            const [baseRes, setBaseRes] = useState(null);
+            const [aiRes, setAiRes] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const resRef = useRef(null);
+            const aiRef = useRef(null);
+
+            const handleBaseAnalyze = () => {
+                if(pA && pB) {
+                    setBaseRes(generateStaticAnalysis(pA, pB));
+                    setAiRes(null);
+                    setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 300);
+                }
+            };
+
+            const callAI = async () => {
+                if(!scenario.trim()) return;
+                setLoading(true);
+                try {
+                    const response = await fetch("https://api.deepseek.com/chat/completions", {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer sk-02c64907d4564bf7a2f3fe76dff605e1` 
+                        },
+                        body: JSON.stringify({
+                            model: "deepseek-chat",
+                            messages: [
+                                { role: "system", content: "你是一个精通荣格八维的情感专家。请根据提供的场景，以JSON格式输出：causeList (数组, title和detail), imbalanceList (数组, title和detail), resolutionList (数组, title和detail)。" },
+                                { role: "user", content: `伴侣A: ${pA}, 伴侣B: ${pB}。场景: ${scenario}` }
+                            ],
+                            response_format: { type: "json_object" }
+                        })
+                    });
+                    const data = await response.json();
+                    setAiRes(JSON.parse(data.choices[0].message.content));
+                    setTimeout(() => aiRef.current?.scrollIntoView({ behavior: 'smooth' }), 300);
+                } catch (e) { console.error(e); } finally { setLoading(false); }
+            };
+
+            const Avatar = ({ type, size = "w-10 h-10" }) => (
+                <img src={`https://static.neris-assets.com/images/personality-types/avatars/${type.toLowerCase()}-${MBTI_DATA[type].enName}.svg`} className={`${size} object-contain`} />
+            );
+
+            const MemberCard = ({ type }) => (
+                <div className="mt-4 p-4 glass rounded-2xl animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="flex items-center space-x-3 mb-3">
+                        <Avatar type={type} size="w-14 h-14" />
+                        <div>
+                            <div className="text-xl font-black text-white/90">{type}</div>
+                            <div className="text-xs text-white/60 font-bold uppercase">{MBTI_DATA[type].name}</div>
+                        </div>
+                    </div>
+                    <div className="flex justify-between">
+                        {MBTI_DATA[type].functions.map(f => (
+                            <div key={f} className={`${FUNCTION_COLORS[f]} text-[9px] font-bold px-2 py-1 rounded-md text-gray-900`}>{f}</div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen relative pb-20 overflow-x-hidden text-gray-100">
+                    {/* Background */}
+                    <div className="fixed inset-0 z-[-1]" style={{ 
+                        backgroundImage: 'url("https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?q=80&w=2070")', 
+                        backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(45px) brightness(0.7)' 
+                    }}></div>
+                    <div className="fixed inset-0 z-[-1] bg-black/20"></div>
+
+                    <div className="max-w-md mx-auto px-5 pt-12">
+                        <h1 className="text-4xl font-black text-center text-silver mb-12">荣格八维情侣分析</h1>
+                        
+                        {/* Selectors */}
+                        <div className="space-y-6 mb-10">
+                            {[ {id: 'A', val: pA, set: setPA}, {id: 'B', val: pB, set: setPB} ].map(p => (
+                                <div key={p.id} className="glass p-6 rounded-[32px] shadow-3d">
+                                    <div className="text-xs font-black text-white/40 mb-4 tracking-widest">PARTNER {p.id}</div>
+                                    <div className="space-y-4">
+                                        {MBTI_GROUPS.map(g => (
+                                            <div key={g.label} className="grid grid-cols-4 gap-2">
+                                                {g.types.map(t => (
+                                                    <button key={t} onClick={() => p.set(t)} className={`flex flex-col items-center p-2 rounded-xl transition-all border ${p.val === t ? 'mbti-btn-active border-white' : 'bg-white/5 border-transparent opacity-60'}`}>
+                                                        <Avatar type={t} size="w-7 h-7" />
+                                                        <span className="text-[10px] font-bold mt-1 uppercase">{t}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {p.val && <MemberCard type={p.val} />}
+                                </div>
+                            ))}
+                        </div>
+
+                        <button onClick={handleBaseAnalyze} disabled={!pA || !pB} className="w-full bg-white/10 py-5 rounded-full font-black text-white shadow-xl border border-white/20 active:scale-95 transition-all mb-12 flex items-center justify-center space-x-2">
+                            <Icon name="Brain" className="w-6 h-6 text-emerald-400" />
+                            <span>生成深度互动报告</span>
+                        </button>
+
+                        {/* Results */}
+                        {baseRes && (
+                            <div ref={resRef} className="space-y-6 mb-12 animate-in fade-in slide-in-from-bottom-10">
+                                <div className="glass p-8 rounded-[40px] shadow-3d">
+                                    <h3 className="text-lg font-bold text-white mb-2 flex items-center"><Icon name="Target" className="w-5 h-5 mr-2 text-indigo-300" /> 信息感知系统</h3>
+                                    <p className="text-[12px] text-white/50 mb-5 pb-3 border-b border-white/10 leading-relaxed">{baseRes.daily.process}</p>
+                                    <ul className="space-y-3">
+                                        {baseRes.daily.points.map((p, i) => (
+                                            <li key={i} className="flex text-sm text-white/80 font-medium"><span className="mr-2 text-indigo-400">•</span>{p}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="glass p-8 rounded-[40px] shadow-3d">
+                                    <h3 className="text-lg font-bold text-white mb-2 flex items-center"><Icon name="Zap" className="w-5 h-5 mr-2 text-yellow-300" /> 决策与冲突</h3>
+                                    <p className="text-[12px] text-white/50 mb-5 pb-3 border-b border-white/10 leading-relaxed">{baseRes.conflict.process}</p>
+                                    <ul className="space-y-3">
+                                        {baseRes.conflict.points.map((p, i) => (
+                                            <li key={i} className="flex text-sm text-white/80 font-medium"><span className="mr-2 text-pink-400">•</span>{p}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="glass p-8 rounded-[40px] shadow-3d border-2 border-white/20">
+                                    <h3 className="text-lg font-bold text-white mb-2 flex items-center"><Icon name="Bot" className="w-6 h-6 mr-2 text-emerald-400" /> AI 冲突现场模拟</h3>
+                                    <p className="text-xs text-white/40 mb-4">输入你们具体的矛盾细节：</p>
+                                    <textarea value={scenario} onChange={e => setScenario(e.target.value)} 
+                                        className="w-full bg-black/20 border border-white/10 rounded-2xl p-4 text-sm outline-none focus:ring-1 focus:ring-emerald-400 min-h-[100px] text-white"
+                                        placeholder="例如：他觉得我不回消息是不在意他..." />
+                                    <button onClick={callAI} disabled={loading || !scenario} 
+                                        className="w-full mt-4 bg-emerald-600 hover:bg-emerald-500 text-white py-4 rounded-full font-bold shadow-lg flex items-center justify-center space-x-3 transition-all duration-300 group">
+                                        <div className={`flex items-center -space-x-3 ${loading ? 'animate-bounce' : 'group-hover:scale-110 transition-transform duration-300'}`}>
+                                            <Avatar type={pA} size="w-9 h-9 drop-shadow-md" />
+                                            <Avatar type={pB} size="w-9 h-9 drop-shadow-md relative z-10" />
+                                        </div>
+                                        <span className="text-lg tracking-wide">{loading ? "八维算力推演中..." : "推演解决路径"}</span>
+                                    </button>
+                                </div>
+
+                                {aiRes && (
+                                    <div ref={aiRef} className="space-y-4 animate-in fade-in slide-in-from-bottom-5">
+                                        <div className="p-6 glass rounded-3xl">
+                                            <div className="text-[10px] font-black text-indigo-300 uppercase mb-3 tracking-tighter">COGNITIVE CAUSE / 认知根源</div>
+                                            {aiRes.causeList.map((item, i) => (
+                                                <div key={i} className="mb-4"><div className="font-bold text-sm text-white">{item.title}</div><p className="text-xs text-white/60 leading-relaxed mt-1">{item.detail}</p></div>
+                                            ))}
+                                        </div>
+                                        <div className="p-6 glass rounded-3xl">
+                                            <div className="text-[10px] font-black text-pink-300 uppercase mb-3 tracking-tighter">FUNCTIONAL IMBALANCE / 功能失衡</div>
+                                            {aiRes.imbalanceList.map((item, i) => (
+                                                <div key={i} className="mb-4"><div className="font-bold text-sm text-white">{item.title}</div><p className="text-xs text-white/60 leading-relaxed mt-1">{item.detail}</p></div>
+                                            ))}
+                                        </div>
+                                        <div className="p-6 bg-emerald-900/40 backdrop-blur-md rounded-3xl border border-emerald-400/30">
+                                            <div className="text-[10px] font-black text-emerald-300 uppercase mb-3 tracking-tighter">RESOLUTION / 破局话术</div>
+                                            {aiRes.resolutionList.map((item, i) => (
+                                                <div key={i} className="mb-4"><div className="font-bold text-sm text-emerald-50 text-white">💡 {item.title}</div><p className="text-xs text-emerald-50/70 italic leading-relaxed mt-1">{item.detail}</p></div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
